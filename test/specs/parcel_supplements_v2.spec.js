@@ -62,6 +62,9 @@ describe('Parcel supplements V2 endpoint', () => {
       validateExpectedSupplements(response.body.supplements, testCase)
     }
 
-    await runTestsAndRecordResultsForFiles(dataFiles, validateSupplement)
+    await runTestsAndRecordResultsForFiles(dataFiles, validateSupplement, {
+      skipTestCase: (testCase) =>
+        testCase.TestDescription?.startsWith('SKIP - ')
+    })
   })
 })
