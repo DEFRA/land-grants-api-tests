@@ -13,6 +13,7 @@ describe('Parcel supplements V2 endpoint', () => {
     const dataFiles = [
       './test/data/sfi/supplements/supplementsData_GRH7_26_v2.csv',
       './test/data/sfi/supplements/supplementsData_GRH8_26_v2.csv',
+      './test/data/sfi/supplements/supplementsData_GRH10_26_v2.csv',
       './test/data/sfi/supplements/supplementsData_unhappy_happy_v2.csv',
       './test/data/sfi/supplements/supplementsData_available_area_v2.csv'
     ]
