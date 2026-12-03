@@ -1,6 +1,7 @@
 import request from 'supertest'
 import { runTestsAndRecordResultsForFiles } from '../utils/recordResults.js'
 import { debugLog } from '../utils/debugLogger.js'
+import { validateExpectedSupplements } from '../utils/supplementsHelper.js'
 import {
   API_KEY,
   BEARER_TOKEN,
@@ -12,7 +13,9 @@ describe('Parcel supplements V2 endpoint', () => {
     const dataFiles = [
       './test/data/sfi/supplements/supplementsData_GRH7_26_v2.csv',
       './test/data/sfi/supplements/supplementsData_GRH8_26_v2.csv',
-      './test/data/sfi/supplements/supplementsData_generic_v2.csv'
+      './test/data/sfi/supplements/supplementsData_GRH10_26_v2.csv',
+      './test/data/sfi/supplements/supplementsData_unhappy_happy_v2.csv',
+      './test/data/sfi/supplements/supplementsData_available_area_v2.csv'
     ]
 
     const validateSupplement = async (testCase) => {
@@ -57,30 +60,11 @@ describe('Parcel supplements V2 endpoint', () => {
           baseActionCode: testCase.expectedBaseActionCode
         })
       )
-      if (!testCase.expectedSupplementCode) {
-        return
-      }
-
-      expect(response.body.supplements).toEqual(
-        expect.arrayContaining([
-          expect.objectContaining({ code: testCase.expectedSupplementCode })
-        ])
-      )
-
-      const supplement = response.body.supplements.find(
-        (action) => action.code === testCase.expectedSupplementCode
-      )
-      expect(supplement).toEqual(
-        expect.objectContaining({
-          availability: {
-            unit: testCase.expectedAvailabilityUnit,
-            value: Number(testCase.expectedAvailabilityValue)
-          },
-          isAvailable: testCase.expectedIsAvailable.toLowerCase() === 'true'
-        })
-      )
+      validateExpectedSupplements(response.body.supplements, testCase)
     }
 
-    await runTestsAndRecordResultsForFiles(dataFiles, validateSupplement)
+    await runTestsAndRecordResultsForFiles(dataFiles, validateSupplement, {
+      skipTestCase: (testCase) => testCase.TestDescription?.startsWith('SKIP:')
+    })
   })
 })

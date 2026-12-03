@@ -21,6 +21,7 @@ export const runAllTests = async (dataFile, testFunction, options = {}) => {
   const results = []
   let testCases = []
   let failures = 0
+  let skipped = 0
 
   // Default options
   const testOptions = {
@@ -53,6 +54,12 @@ export const runAllTests = async (dataFile, testFunction, options = {}) => {
     // Process each test case
     for (const [index, testCase] of testCases.entries()) {
       const testId = testCase.TestDescription || `Case-${index + 1}`
+
+      if (testOptions.skipTestCase?.(testCase)) {
+        skipped++
+        console.log(`Skipping test case: ${testId}`)
+        continue
+      }
 
       try {
         if (testOptions.verbose) {
@@ -127,8 +134,9 @@ export const runAllTests = async (dataFile, testFunction, options = {}) => {
     // Generate summary
     const summary = {
       total: testCases.length,
-      passed: testCases.length - failures,
-      failed: failures
+      passed: testCases.length - failures - skipped,
+      failed: failures,
+      skipped
     }
 
     // Keep the summary logs as they provide valuable test result information
@@ -136,6 +144,7 @@ export const runAllTests = async (dataFile, testFunction, options = {}) => {
     console.log(`Total: ${summary.total}`)
     console.log(`Passed: ${summary.passed}`)
     console.log(`Failed: ${summary.failed}`)
+    console.log(`Skipped: ${summary.skipped}`)
 
     // Attach summary to Allure
     if (allure && testOptions.allureReport) {
