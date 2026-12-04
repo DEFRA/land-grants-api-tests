@@ -22,6 +22,7 @@ describe('Payments endpoint v2.0.0', () => {
       './test/data/sfi/payments/paymentsData_CMOR1,UPL1_26,UPL2_26andUPL3_26_v2.csv',
       './test/data/sfi/payments/paymentsData_UPL8_26andUPL10_26_v2.csv',
       './test/data/sfi/payments/paymentsData_CLIG3_26_v2.csv',
+      './test/data/sfi/payments/paymentsData_CLIG3_26_with_supplements_GRH_7_8_10_26_v2.csv',
       './test/data/sfi/payments/paymentsData_CSAM3_26_v2.csv',
       './test/data/sfi/payments/paymentsData_SCR2_26_v2.csv',
       './test/data/sfi/payments/paymentsData_CNUM2_26_v2.csv',
