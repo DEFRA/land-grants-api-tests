@@ -1,3 +1,5 @@
+import { getExpectedActionVersion } from './actionVersions.js'
+
 export function validateExpectedSupplements(supplements, testCase) {
   const expectedCodes = new Set()
   const expectations = []
@@ -54,6 +56,14 @@ export function validateExpectedSupplements(supplements, testCase) {
     )
     if (!actual) {
       throw new Error(`Expected supplement ${expected.code} was not returned`)
+    }
+    if (
+      actual.version !== undefined &&
+      actual.version !== getExpectedActionVersion(expected.code, testCase)
+    ) {
+      throw new Error(
+        `Supplement ${expected.code}: expected version ${getExpectedActionVersion(expected.code, testCase)} but got ${actual.version}`
+      )
     }
     if (
       actual.availability?.unit !== expected.unit ||
