@@ -19,16 +19,30 @@ npm install
 The test suite behavior is controlled by `ENVIRONMENT` and `RUN_ENV`.
 
 1. `ENVIRONMENT=local` and `RUN_ENV=local`
-Runs the standard local suite plus the 100-parcel validation/payment suite.
+   Runs the standard local suite plus the 100-parcel validation/payment suite.
 
 2. `ENVIRONMENT=dev|test|ext-test|perf-test` and `RUN_ENV=local`
-Runs the standard shared-environment suite.
+   Runs the standard shared-environment suite.
 
 3. `ENVIRONMENT=dev|test|ext-test|perf-test` and `RUN_ENV` is not `local`
-Runs the standard shared-environment suite and the 100-parcel validation/payment suites.
+   Runs the standard shared-environment suite and the 100-parcel validation/payment suites.
 
 4. Ingest tests
-Runs only on demand when targeting `dev|test|ext-test|perf-test` from a local machine.
+   Runs only on demand when targeting `dev|test|ext-test|perf-test` from a local machine.
+
+### Test environment DAL access
+
+Standalone API tests running against `test` do not have a Defra ID token to pass to the Land Grants API. For DAL-backed requests, configure the DAL-provided magic token in the local `.env` file as `DAL_Test_Token`. The specs send this value in the `X-Forwarded-Authorization` header, allowing the API to use it when requesting existing agreements from the test DAL. The normal environment bearer token still authenticates requests to the Land Grants API; the DAL token is forwarded separately.
+
+Some DAL-backed test cases use fixture SBIs that are not enabled for the magic token. Add an environment mapping for each fixture SBI in `.env` using this format:
+
+```dotenv
+test_SBI_MAPPING_<fixture SBI>=<DAL-supported SBI>
+```
+
+For example, configure `test_SBI_MAPPING_800000001` with the DAL-supported SBI for that fixture. When `ENVIRONMENT=test`, the shared `mapSbiForEnvironment` helper reads the matching `test_SBI_MAPPING_<fixture SBI>` variable and substitutes its value in the outgoing API request. CSV fixtures remain unchanged. If a mapping is not configured, the original SBI is sent. Outside the test environment, mapping variables are ignored.
+
+Keep the magic token and any environment-specific SBI mappings in the untracked local `.env`; do not commit credentials or local environment values.
 
 ### Commands by scenario
 
@@ -82,6 +96,7 @@ npm run report:open
 ```
 
 ### Licence
+
 THIS INFORMATION IS LICENSED UNDER THE CONDITIONS OF THE OPEN GOVERNMENT LICENCE found at:
 
 http://www.nationalarchives.gov.uk/doc/open-government-licence/version/3
