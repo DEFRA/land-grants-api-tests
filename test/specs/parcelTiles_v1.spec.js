@@ -8,7 +8,8 @@ import {
   PARCEL_TILES_ENDPOINT_V1,
   PARCEL_TILES_LOCATE_ENDPOINT_V1,
   BEARER_TOKEN,
-  API_KEY
+  API_KEY,
+  DAL_TEST_TOKEN
 } from '../utils/apiEndpoints.js'
 import { validateStatusCode } from '../utils/validationsHelper.js'
 import { bboxToTiles } from '../utils/tileMathHelper.js'
@@ -45,7 +46,7 @@ describe('Parcel tiles V1 endpoint', () => {
         .set('Accept', 'application/json')
         .set('Authorization', `Bearer ${BEARER_TOKEN}`)
         .set('x-api-key', API_KEY || '')
-        .set('X-Forwarded-Authorization', 'TestToken')
+        .set('X-Forwarded-Authorization', `${DAL_TEST_TOKEN}`)
 
       validateStatusCode(locateResponse, testStatus)
 
@@ -62,7 +63,7 @@ describe('Parcel tiles V1 endpoint', () => {
           .set('Authorization', `Bearer ${BEARER_TOKEN}`)
           .set('x-api-key', API_KEY || '')
           .set('Accept-Encoding', '*')
-          .set('X-Forwarded-Authorization', 'TestToken')
+          .set('X-Forwarded-Authorization', `${DAL_TEST_TOKEN}`)
           .buffer(true)
           .parse(bufferParser)
 

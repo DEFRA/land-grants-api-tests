@@ -2,10 +2,12 @@ import request from 'supertest'
 import { runTestsAndRecordResultsForFiles } from '../utils/recordResults.js'
 import { debugLog } from '../utils/debugLogger.js'
 import { validateExpectedSupplements } from '../utils/supplementsHelper.js'
+import { mapSbiForEnvironment } from '../utils/sbiHelper.js'
 import {
   API_KEY,
   BEARER_TOKEN,
-  PARCEL_SUPPLEMENTS_ENDPOINT_V2
+  PARCEL_SUPPLEMENTS_ENDPOINT_V2,
+  DAL_TEST_TOKEN
 } from '../utils/apiEndpoints.js'
 
 describe('Parcel supplements V2 endpoint', () => {
@@ -20,7 +22,7 @@ describe('Parcel supplements V2 endpoint', () => {
 
     const validateSupplement = async (testCase) => {
       const payload = {
-        sbi: testCase.sbi,
+        sbi: mapSbiForEnvironment(testCase.sbi),
         parcelId: testCase.parcelId,
         baseActionCode: testCase.baseActionCode,
         plannedActions: JSON.parse(testCase.plannedActions)
@@ -39,7 +41,7 @@ describe('Parcel supplements V2 endpoint', () => {
         .set('Authorization', `Bearer ${BEARER_TOKEN || ''}`)
         .set('x-api-key', API_KEY || '')
         .set('Accept-Encoding', '*')
-        .set('X-Forwarded-Authorization', 'TestToken')
+        .set('X-Forwarded-Authorization', `${DAL_TEST_TOKEN}`)
 
       debugLog('Parcel supplements API response:', {
         status: response.status,

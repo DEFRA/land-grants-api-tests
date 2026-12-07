@@ -1,12 +1,15 @@
 import request from 'supertest'
 import { debugLog } from '../utils/debugLogger.js'
 import { runTestsAndRecordResultsForFiles } from '../utils/recordResults.js'
+import { mapSbiForEnvironment } from '../utils/sbiHelper.js'
 import {
   APPLICATION_VALIDATIONS_ENDPOINT_V2,
   CM_APPLICATION_VALIDATION_RUN_ENDPOINT,
   CM_APPLICATION_VALIDATION_RERUN_ENDPOINT,
   BEARER_TOKEN,
-  API_KEY
+  API_KEY,
+  DAL_TEST_TOKEN,
+  DAL_TEST_USER
 } from '../utils/apiEndpoints.js'
 import {
   validateStatusCode,
@@ -53,7 +56,7 @@ describe('Validations V2 endpoint', () => {
       const validationRequestPayload = {
         applicationId,
         requester,
-        sbi,
+        sbi: mapSbiForEnvironment(sbi),
         applicantCrn,
         landActions
       }
@@ -68,7 +71,7 @@ describe('Validations V2 endpoint', () => {
         .set('Authorization', `Bearer ${BEARER_TOKEN}`)
         .set('x-api-key', API_KEY || '')
         .set('Accept-Encoding', '*')
-        .set('X-Forwarded-Authorization', 'TestToken')
+        .set('X-Forwarded-Authorization', `${DAL_TEST_TOKEN}`)
 
       debugLog('Application validation response:', {
         status: validationResponse.status,
@@ -120,7 +123,7 @@ describe('Validations V2 endpoint', () => {
           .set('Authorization', `Bearer ${BEARER_TOKEN}`)
           .set('x-api-key', API_KEY || '')
           .set('Accept-Encoding', '*')
-          .set('Defra-Email', 'testuser@example.com')
+          .set('Defra-Email', `${DAL_TEST_USER}`)
 
         // Validate the status code of the CM validation run response
         validateStatusCode(cmReRunValidationResponse, 200)
