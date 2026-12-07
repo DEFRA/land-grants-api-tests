@@ -21,6 +21,11 @@ import {
 
 describe('Validations V2 endpoint', () => {
   it('should validate land actions in the application', async () => {
+    const environmentName = `${process.env.ENVIRONMENT || ''}`
+      .trim()
+      .toLowerCase()
+    const isDevOrLocalEnvironment =
+      environmentName === 'dev' || environmentName === 'local'
     const dataFiles = [
       './test/data/sfi/validations/applicationsValidationsData_CMOR1,UPL1_26,UPL2_26andUPL3_26_v2.csv',
       './test/data/sfi/validations/applicationsValidationsData_UPL8_26andUPL10_26_v2.csv',
@@ -36,7 +41,12 @@ describe('Validations V2 endpoint', () => {
       './test/data/sfi/validations/applicationsValidationsData_BND1_26_v2.csv',
       './test/data/sfi/validations/applicationsValidationsData_BND2_26_v2.csv',
       './test/data/sfi/validations/applicationsValidationsData_GRH12_26_v2.csv',
-      './test/data/sfi/validations/applicationsValidationsData_CHRW2_26_v2.csv'
+      './test/data/sfi/validations/applicationsValidationsData_CHRW2_26_v2.csv',
+      ...(isDevOrLocalEnvironment
+        ? [
+            './test/data/sfi/validations/applicationsValidationsData_with_mock_dal_data_v2.csv'
+          ]
+        : [])
     ]
 
     const validateMessages = async (testCase, options = {}) => {
