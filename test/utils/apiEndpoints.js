@@ -32,3 +32,5 @@ const environmentApiKey =
 
 export const BEARER_TOKEN = environmentBearerToken || process.env.BEARER_TOKEN
 export const API_KEY = environmentApiKey || process.env.API_KEY
+export const DAL_TEST_TOKEN = process.env.DAL_Test_Token || 'testToken'
+export const DAL_TEST_USER = process.env.DAL_TEST_USER

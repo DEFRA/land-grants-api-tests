@@ -1,9 +1,11 @@
 import request from 'supertest'
 import { runTestsAndRecordResults } from '../../utils/recordResults.js'
+import { mapSbiForEnvironment } from '../../utils/sbiHelper.js'
 import {
   APPLICATION_VALIDATIONS_ENDPOINT_V2,
   BEARER_TOKEN,
-  API_KEY
+  API_KEY,
+  DAL_TEST_TOKEN
 } from '../../utils/apiEndpoints.js'
 import {
   validateStatusCode,
@@ -22,8 +24,9 @@ describe('Validations V2 endpoint test with 100 land parcels', () => {
           ? testCase.applicationId
           : `app-${Math.random().toString(36).substring(2, 10)}`
       const requester = testCase.requester
-      const sbi =
-        testCase.sbi && testCase.sbi.trim() !== '' ? testCase.sbi : '800000001' // Default SBI if not provided
+      const sbi = mapSbiForEnvironment(
+        testCase.sbi && testCase.sbi.trim() !== '' ? testCase.sbi : '800000001'
+      ) // Default SBI if not provided
       const applicantCrn = testCase.applicantCrn
       const landActions = JSON.parse(testCase.landActions)
 
@@ -35,7 +38,7 @@ describe('Validations V2 endpoint test with 100 land parcels', () => {
         .set('Authorization', `Bearer ${BEARER_TOKEN}`)
         .set('x-api-key', API_KEY || '')
         .set('Accept-Encoding', '*')
-        .set('X-Forwarded-Authorization', 'TestToken')
+        .set('X-Forwarded-Authorization', `${DAL_TEST_TOKEN}`)
 
       // Validate basic status code match before other validations
       validateStatusCode(

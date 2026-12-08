@@ -1,10 +1,12 @@
 import request from 'supertest'
 import { runTestsAndRecordResultsForFiles } from '../utils/recordResults.js'
 import { debugLog } from '../utils/debugLogger.js'
+import { mapSbiForEnvironment } from '../utils/sbiHelper.js'
 import {
   PARCELS_ENDPOINT_V2,
   BEARER_TOKEN,
-  API_KEY
+  API_KEY,
+  DAL_TEST_TOKEN
 } from '../utils/apiEndpoints.js'
 import {
   validateStatusCode,
@@ -63,8 +65,9 @@ describe('Parcels V2 endpoint', () => {
     const validateParcel = async (testCase, options = {}) => {
       const parcelIds = testCase.parcelIds.split(',')
       const fields = testCase.fields.split(',')
-      const sbi =
-        testCase.sbi && testCase.sbi.trim() !== '' ? testCase.sbi : '800000001' // Default SBI if not provided
+      const sbi = mapSbiForEnvironment(
+        testCase.sbi && testCase.sbi.trim() !== '' ? testCase.sbi : '800000001'
+      ) // Default SBI if not provided
 
       // Make the real API request
       const requestPayload = testCase.plannedActions
@@ -85,7 +88,7 @@ describe('Parcels V2 endpoint', () => {
         .set('Authorization', `Bearer ${BEARER_TOKEN}`)
         .set('x-api-key', API_KEY || '')
         .set('Accept-Encoding', '*')
-        .set('X-Forwarded-Authorization', 'TestToken')
+        .set('X-Forwarded-Authorization', `${DAL_TEST_TOKEN}`)
 
       debugLog('Parcels API response:', {
         status: response.status,

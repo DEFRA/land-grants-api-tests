@@ -1,12 +1,15 @@
 import request from 'supertest'
 import { debugLog } from '../utils/debugLogger.js'
 import { runTestsAndRecordResultsForFiles } from '../utils/recordResults.js'
+import { mapSbiForEnvironment } from '../utils/sbiHelper.js'
 import {
   APPLICATION_VALIDATIONS_ENDPOINT_V2,
   CM_APPLICATION_VALIDATION_RUN_ENDPOINT,
   CM_APPLICATION_VALIDATION_RERUN_ENDPOINT,
   BEARER_TOKEN,
-  API_KEY
+  API_KEY,
+  DAL_TEST_TOKEN,
+  DAL_TEST_USER
 } from '../utils/apiEndpoints.js'
 import {
   validateStatusCode,
@@ -18,6 +21,11 @@ import {
 
 describe('Validations V2 endpoint', () => {
   it('should validate land actions in the application', async () => {
+    const environmentName = `${process.env.ENVIRONMENT || ''}`
+      .trim()
+      .toLowerCase()
+    const isDevOrLocalEnvironment =
+      environmentName === 'dev' || environmentName === 'local'
     const dataFiles = [
       './test/data/sfi/validations/applicationsValidationsData_CMOR1,UPL1_26,UPL2_26andUPL3_26_v2.csv',
       './test/data/sfi/validations/applicationsValidationsData_UPL8_26andUPL10_26_v2.csv',
@@ -33,7 +41,12 @@ describe('Validations V2 endpoint', () => {
       './test/data/sfi/validations/applicationsValidationsData_BND1_26_v2.csv',
       './test/data/sfi/validations/applicationsValidationsData_BND2_26_v2.csv',
       './test/data/sfi/validations/applicationsValidationsData_GRH12_26_v2.csv',
-      './test/data/sfi/validations/applicationsValidationsData_CHRW2_26_v2.csv'
+      './test/data/sfi/validations/applicationsValidationsData_CHRW2_26_v2.csv',
+      ...(isDevOrLocalEnvironment
+        ? [
+            './test/data/sfi/validations/applicationsValidationsData_with_mock_dal_data_v2.csv'
+          ]
+        : [])
     ]
 
     const validateMessages = async (testCase, options = {}) => {
@@ -53,7 +66,7 @@ describe('Validations V2 endpoint', () => {
       const validationRequestPayload = {
         applicationId,
         requester,
-        sbi,
+        sbi: mapSbiForEnvironment(sbi),
         applicantCrn,
         landActions
       }
@@ -68,7 +81,7 @@ describe('Validations V2 endpoint', () => {
         .set('Authorization', `Bearer ${BEARER_TOKEN}`)
         .set('x-api-key', API_KEY || '')
         .set('Accept-Encoding', '*')
-        .set('X-Forwarded-Authorization', 'TestToken')
+        .set('X-Forwarded-Authorization', `${DAL_TEST_TOKEN}`)
 
       debugLog('Application validation response:', {
         status: validationResponse.status,
@@ -120,7 +133,7 @@ describe('Validations V2 endpoint', () => {
           .set('Authorization', `Bearer ${BEARER_TOKEN}`)
           .set('x-api-key', API_KEY || '')
           .set('Accept-Encoding', '*')
-          .set('Defra-Email', 'testuser@example.com')
+          .set('Defra-Email', `${DAL_TEST_USER}`)
 
         // Validate the status code of the CM validation run response
         validateStatusCode(cmReRunValidationResponse, 200)

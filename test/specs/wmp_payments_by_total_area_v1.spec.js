@@ -1,9 +1,11 @@
 import request from 'supertest'
 import { runTestsAndRecordResults } from '../utils/recordResults.js'
+import { mapSbiForEnvironment } from '../utils/sbiHelper.js'
 import {
   BEARER_TOKEN,
   WMP_PAYMENTS_CALCULATE_BY_TOTAL_AREA_ENDPOINT,
-  API_KEY
+  API_KEY,
+  DAL_TEST_TOKEN
 } from '../utils/apiEndpoints.js'
 import {
   validateStatusCode,
@@ -27,7 +29,7 @@ describe('WMP Payments by total area endpoint v1.0.0', () => {
           ? testCase.applicationId
           : `app-${Math.random().toString(36).substring(2, 10)}`
       const crn = testCase.crn && testCase.crn.trim()
-      const sbi = testCase.sbi && testCase.sbi.trim()
+      const sbi = mapSbiForEnvironment(testCase.sbi && testCase.sbi.trim())
       const totalAreaHa = testCase.totalAreaHa
       const originalTotalAreaHa = testCase.originalTotalAreaHa
 
@@ -48,6 +50,7 @@ describe('WMP Payments by total area endpoint v1.0.0', () => {
         .set('Authorization', `Bearer ${BEARER_TOKEN}`)
         .set('x-api-key', API_KEY || '')
         .set('Accept-Encoding', '*')
+        .set('X-Forwarded-Authorization', `${DAL_TEST_TOKEN}`)
 
       // Validate basic status code match before other validations
       validateStatusCode(response, testCase)

@@ -3,7 +3,8 @@ import { runTestsAndRecordResults } from '../utils/recordResults.js'
 import {
   BEARER_TOKEN,
   WMP_PAYMENTS_ENDPOINT,
-  API_KEY
+  API_KEY,
+  DAL_TEST_TOKEN
 } from '../utils/apiEndpoints.js'
 import {
   validateStatusCode,
@@ -50,6 +51,7 @@ describe('WMP Payments endpoint v1.0.0', () => {
         .set('Authorization', `Bearer ${BEARER_TOKEN}`)
         .set('x-api-key', API_KEY || '')
         .set('Accept-Encoding', '*')
+        .set('X-Forwarded-Authorization', `${DAL_TEST_TOKEN}`)
 
       // Validate basic status code match before other validations
       validateStatusCode(response, testCase)

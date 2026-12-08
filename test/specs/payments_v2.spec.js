@@ -4,7 +4,8 @@ import { runTestsAndRecordResultsForFiles } from '../utils/recordResults.js'
 import {
   BEARER_TOKEN,
   PAYMENTS_ENDPOINT_V2,
-  API_KEY
+  API_KEY,
+  DAL_TEST_TOKEN
 } from '../utils/apiEndpoints.js'
 import {
   validateStatusCode,
@@ -57,6 +58,7 @@ describe('Payments endpoint v2.0.0', () => {
         .set('Authorization', `Bearer ${BEARER_TOKEN}`)
         .set('x-api-key', API_KEY || '')
         .set('Accept-Encoding', '*')
+        .set('X-Forwarded-Authorization', `${DAL_TEST_TOKEN}`)
 
       debugLog('Payments API response:', {
         status: response.status,
