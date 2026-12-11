@@ -325,7 +325,8 @@ function assertActionFields(actualAction, expectedAction, path) {
 }
 
 // validateExpectedAction compares normalized objects only.
-// Validated action fields: actionCode, version, sheetId, parcelId, hasPassed.
+// Validated action fields: actionCode, version, sheetId, parcelId, hasPassed,
+// and baseActionCode when specified in the expected action.
 // Validated rule fields: name, passed, reason, description, and conditional caveat.
 // Validated caveat fields: code, description.
 // Validated caveat metadata fields (when present): actionCode, sheetId, parcelId, percentageOverlap, overlapAreaHectares.
@@ -346,6 +347,14 @@ function validateExpectedAction(
     ...expectedAction,
     version: expectedVersion
   })
+
+  if (Object.hasOwn(expectedAction, 'baseActionCode')) {
+    assertFieldValue(
+      actualAction.baseActionCode,
+      expectedAction.baseActionCode ?? undefined,
+      `${path}.baseActionCode`
+    )
+  }
 
   assertActionFields(normalizedActualAction, normalizedExpectedAction, path)
 }
