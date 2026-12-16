@@ -95,6 +95,16 @@ describe('Parcels V2 endpoint', () => {
         status: response.status,
         body: response.body
       })
+      debugLog('Parcels API response Targeted  :', {
+        status: response.status,
+        parcels: response.body.parcels?.map((parcel) => ({
+          sheetId: parcel.sheetId,
+          parcelId: parcel.parcelId,
+          actions: parcel.actions?.filter(
+            (action) => action.code === testCase.expectedActionCode
+          )
+        }))
+      })
 
       // Validate basic status code match before other validations
       validateStatusCode(response, testCase)

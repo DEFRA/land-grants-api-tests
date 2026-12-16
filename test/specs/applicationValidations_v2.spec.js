@@ -88,6 +88,17 @@ describe('Validations V2 endpoint', () => {
         status: validationResponse.status,
         body: validationResponse.body
       })
+      const requestedActionCodes = new Set(
+        landActions.flatMap((parcel) =>
+          parcel.actions.map((action) => action.code)
+        )
+      )
+      debugLog('Targetted Application validation response:', {
+        ...validationResponse.body,
+        actions: validationResponse.body.actions?.filter((action) =>
+          requestedActionCodes.has(action.actionCode)
+        )
+      })
       // Validate basic status code match before other validations
       validateStatusCode(
         validationResponse,
