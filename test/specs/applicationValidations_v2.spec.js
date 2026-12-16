@@ -36,6 +36,7 @@ describe('Validations V2 endpoint', () => {
       './test/data/sfi/validations/applicationsValidationsData_CSAM3_26_v2.csv',
       './test/data/sfi/validations/applicationsValidationsData_SCR2_26_v2.csv',
       './test/data/sfi/validations/applicationsValidationsData_WBD1_26_v2.csv',
+      './test/data/sfi/validations/applicationsValidationsData_WBD2_26_v2.csv',
       './test/data/sfi/validations/applicationsValidationsData_CNUM2_26_v2.csv',
       './test/data/sfi/validations/applicationsValidationsData_HEF1_26_v2.csv',
       './test/data/sfi/validations/applicationsValidationsData_BND1_26_v2.csv',
@@ -86,6 +87,17 @@ describe('Validations V2 endpoint', () => {
       debugLog('Application validation response:', {
         status: validationResponse.status,
         body: validationResponse.body
+      })
+      const requestedActionCodes = new Set(
+        landActions.flatMap((parcel) =>
+          parcel.actions.map((action) => action.code)
+        )
+      )
+      debugLog('Targetted Application validation response:', {
+        ...validationResponse.body,
+        actions: validationResponse.body.actions?.filter((action) =>
+          requestedActionCodes.has(action.actionCode)
+        )
       })
       // Validate basic status code match before other validations
       validateStatusCode(

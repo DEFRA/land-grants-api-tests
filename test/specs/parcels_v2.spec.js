@@ -46,6 +46,7 @@ describe('Parcels V2 endpoint', () => {
       './test/data/sfi/parcels/parcelsData_SCR2_26_v2.csv',
       './test/data/sfi/parcels/parcelsData_CNUM2_26_v2.csv',
       './test/data/sfi/parcels/parcelsData_WBD1_26_v2.csv',
+      './test/data/sfi/parcels/parcelsData_WBD2_26_v2.csv',
       './test/data/sfi/parcels/parcelsData_HEF1_26_v2.csv',
       './test/data/sfi/parcels/parcelsData_BND1_26_v2.csv',
       './test/data/sfi/parcels/parcelsData_BND2_26_v2.csv',
@@ -93,6 +94,16 @@ describe('Parcels V2 endpoint', () => {
       debugLog('Parcels API response:', {
         status: response.status,
         body: response.body
+      })
+      debugLog('Parcels API response Targeted  :', {
+        status: response.status,
+        parcels: response.body.parcels?.map((parcel) => ({
+          sheetId: parcel.sheetId,
+          parcelId: parcel.parcelId,
+          actions: parcel.actions?.filter(
+            (action) => action.code === testCase.expectedActionCode
+          )
+        }))
       })
 
       // Validate basic status code match before other validations

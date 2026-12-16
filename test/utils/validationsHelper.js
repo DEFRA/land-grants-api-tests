@@ -157,7 +157,10 @@ function shouldValidateRuleCaveat(actualRuleReason) {
   return (
     actualRuleReason === 'A consent is required from Natural England' ||
     actualRuleReason === 'A hefer is needed from Historic England' ||
-    actualRuleReason === 'A manual pond check is required'
+    actualRuleReason === 'A manual pond check is required' ||
+    actualRuleReason ===
+      'A check is required to ensure the WBD2 action was not applied on SSSI land' ||
+    actualRuleReason === 'A HEFER is needed from Historic England'
   )
 }
 
@@ -186,6 +189,14 @@ function normalizeCaveat(caveat) {
 
   if (caveat.metadata?.overlapAreaHectares !== undefined) {
     metadata.overlapAreaHectares = caveat.metadata.overlapAreaHectares
+  }
+
+  if (caveat.metadata?.overlapLengthMeters !== undefined) {
+    metadata.overlapLengthMeters = caveat.metadata.overlapLengthMeters
+  }
+
+  if (caveat.metadata?.boundaryLengthMeters !== undefined) {
+    metadata.boundaryLengthMeters = caveat.metadata.boundaryLengthMeters
   }
 
   const normalizedCaveat = {
@@ -257,7 +268,9 @@ function assertCaveatFields(actualCaveat, expectedCaveat, path) {
     'sheetId',
     'parcelId',
     'percentageOverlap',
-    'overlapAreaHectares'
+    'overlapAreaHectares',
+    'overlapLengthMeters',
+    'boundaryLengthMeters'
   ]
 
   metadataKeys.forEach((key) => {
@@ -329,7 +342,7 @@ function assertActionFields(actualAction, expectedAction, path) {
 // and baseActionCode when specified in the expected action.
 // Validated rule fields: name, passed, reason, description, and conditional caveat.
 // Validated caveat fields: code, description.
-// Validated caveat metadata fields (when present): actionCode, sheetId, parcelId, percentageOverlap, overlapAreaHectares.
+// Validated caveat metadata includes parcel identifiers and overlap area or length.
 // Other fields from API responses (for example explanations) are intentionally ignored.
 function validateExpectedAction(
   actualAction,
