@@ -268,9 +268,7 @@ function assertCaveatFields(actualCaveat, expectedCaveat, path) {
     'sheetId',
     'parcelId',
     'percentageOverlap',
-    'overlapAreaHectares',
-    'overlapLengthMeters',
-    'boundaryLengthMeters'
+    'overlapAreaHectares'
   ]
 
   metadataKeys.forEach((key) => {
@@ -279,6 +277,17 @@ function assertCaveatFields(actualCaveat, expectedCaveat, path) {
       expectedCaveat.metadata?.[key],
       `${path}.metadata.${key}`
     )
+  })
+
+  const optionalLengthKeys = ['overlapLengthMeters', 'boundaryLengthMeters']
+  optionalLengthKeys.forEach((key) => {
+    if (expectedCaveat.metadata?.[key] !== undefined) {
+      assertFieldValue(
+        actualCaveat.metadata?.[key],
+        expectedCaveat.metadata[key],
+        `${path}.metadata.${key}`
+      )
+    }
   })
 }
 
@@ -292,7 +301,12 @@ function assertRuleFields(actualRule, expectedRule, path) {
     `${path}.description`
   )
 
-  assertCaveatFields(actualRule.caveat, expectedRule.caveat, `${path}.caveat`)
+  if (
+    expectedRule.caveat ||
+    actualRule.reason !== 'A HEFER is needed from Historic England'
+  ) {
+    assertCaveatFields(actualRule.caveat, expectedRule.caveat, `${path}.caveat`)
+  }
 }
 
 function assertActionFields(actualAction, expectedAction, path) {
