@@ -1,4 +1,58 @@
+import { isDeepStrictEqual } from 'node:util'
 import { getExpectedActionVersion } from './actionVersions.js'
+
+const sortExistingActions = (reason) => {
+  const existingActions = reason?.metadata?.existingActions
+  if (!Array.isArray(existingActions)) return reason
+
+  return {
+    ...reason,
+    metadata: {
+      ...reason.metadata,
+      existingActions: [...existingActions].sort((left, right) =>
+        JSON.stringify(left).localeCompare(JSON.stringify(right))
+      )
+    }
+  }
+}
+
+function parseExpectedUnavailableReason(raw, index) {
+  const text = (raw ?? '').trim()
+  if (text === '') return undefined
+  if (text.toLowerCase() === 'null') return null
+
+  try {
+    return JSON.parse(text)
+  } catch (error) {
+    throw new Error(
+      `Supplement ${index}: expectedUnavailableReason is not valid JSON: ${error.message}`
+    )
+  }
+}
+
+function validateUnavailableReason(actual, expected) {
+  const actualReason = actual.unavailableReason ?? null
+
+  if (expected === null) {
+    if (actualReason !== null) {
+      throw new Error(
+        `Supplement ${actual.code}: expected no unavailableReason but got ${JSON.stringify(actualReason)}`
+      )
+    }
+    return
+  }
+
+  if (
+    !isDeepStrictEqual(
+      sortExistingActions(expected),
+      sortExistingActions(actualReason)
+    )
+  ) {
+    throw new Error(
+      `Supplement ${actual.code}: expected unavailableReason ${JSON.stringify(expected)} but got ${JSON.stringify(actualReason)}`
+    )
+  }
+}
 
 export function validateExpectedSupplements(supplements, testCase) {
   const expectedCodes = new Set()
@@ -41,7 +95,11 @@ export function validateExpectedSupplements(supplements, testCase) {
       code,
       unit,
       value: numericValue,
-      isAvailable: available.toLowerCase() === 'true'
+      isAvailable: available.toLowerCase() === 'true',
+      unavailableReason: parseExpectedUnavailableReason(
+        testCase[`expectedUnavailableReason${suffix}`],
+        index
+      )
     })
   }
 
@@ -79,6 +137,9 @@ export function validateExpectedSupplements(supplements, testCase) {
           isAvailable: actual.isAvailable
         })}`
       )
+    }
+    if (expected.unavailableReason !== undefined) {
+      validateUnavailableReason(actual, expected.unavailableReason)
     }
   }
 }
